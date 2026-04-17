@@ -1,0 +1,33 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+model File {
+  id            Int       @id @default(autoincrement())
+  fileName      String
+  filePath      String?
+  errorMessage  String?
+  status        String
+  totalRows     Int?
+  processedRows Int?
+  insights      Json?
+  uploadedAt    DateTime  @default(now())
+  products      Product[]
+}
+
+model Product {
+  id          Int      @id @default(autoincrement())
+  fileId      Int
+  name        String
+  slug        String
+  price       Float?
+  category    String?
+  rating      Float?
+  description String?
+  createdAt   DateTime @default(now())
+  file        File     @relation(fields: [fileId], references: [id], onDelete: Cascade)
+}

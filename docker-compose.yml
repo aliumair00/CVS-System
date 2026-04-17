@@ -1,0 +1,33 @@
+version: "3.8"
+
+services:
+  db:
+    image: postgres:15
+    restart: always
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: ali123
+      POSTGRES_DB: csv_system
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  python_worker:
+    build:
+      context: ./worker
+    restart: always
+    environment:
+      DATABASE_URL: postgresql://postgres:ali123@db:5432/csv_system
+      GROQ_API_KEY: ${GROQ_API_KEY:-}
+    env_file:
+      - .env
+    dns:
+      - 8.8.8.8
+    volumes:
+      - ./uploads:/app/uploads
+    depends_on:
+      - db
+
+volumes:
+  postgres_data:
